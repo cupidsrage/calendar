@@ -33,7 +33,7 @@ A shared custody calendar for two parents. Week-on/week-off schedule, appointmen
 - **Push notifications** — install the app to your home screen and turn on notifications in settings to get the same alerts straight on your phone, even with the app closed. Per-device, so each phone opts in separately.
 - **Emergency button (🚨)** — the one thing in the app that's allowed to be annoying. It skips approvals entirely: the other parent's phone alerts every 20 seconds for up to 10 minutes, and a full-screen alarm stays up on their side until they tap **I've seen it** — which you see happen. Optional one-line message, and a **False alarm** button if you mis-tapped. See [Emergency alerts](#emergency-alerts) for what it can and can't do.
 - **Auto-sync** — polls every 25 seconds, so you both see changes without refreshing (every 5 seconds for emergency alerts).
-- **Seasonal themes** — automatic Spring, Summer, Autumn, and Winter palettes, plus manual choices and the original look. Each device remembers its own preference.
+- **Seasonal themes** — automatic Spring, Summer, Autumn, and Winter palettes, plus manual choices and the original look. Each device remembers its own preference. There is also **Gloom** — overcast grey, drained colour and a drizzle that never stops — which Automatic never picks; you have to choose it.
 - **Live Cabot weather** — current conditions and temperature for Cabot, Arkansas appear in the header. A 10-day forecast adds an icon, high/low temperatures, and matching sunshine, cloud, fog, rain, snow, or storm effects to each forecast day's calendar square. Weather is cached and never blocks the calendar.
 
 ## Deploy to Railway
