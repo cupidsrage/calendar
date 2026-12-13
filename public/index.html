@@ -22,9 +22,11 @@ const CALENDAR_THEMES = {
   spring:  { label:'Spring',   icon:'🌷', themeColor:'#466B43', description:'Blossom pink and fresh greens' },
   summer:  { label:'Summer',   icon:'☀️', themeColor:'#27657A', description:'Sunny gold and clear sky blue' },
   autumn:  { label:'Autumn',   icon:'🍂', themeColor:'#71402A', description:'Warm leaves and harvest tones' },
-  winter:  { label:'Winter',   icon:'❄️', themeColor:'#294B63', description:'Frosted blue and evergreen' }
+  winter:  { label:'Winter',   icon:'❄️', themeColor:'#294B63', description:'Frosted blue and evergreen' },
+  gloom:   { label:'Gloom',    icon:'🥀', themeColor:'#3A3E40', description:'Overcast, drizzling, no end in sight' }
 };
-const THEME_CHOICES = ['auto','spring','summer','autumn','winter','classic'];
+/* Gloom is manual-only: Automatic never picks it, whatever the month feels like. */
+const THEME_CHOICES = ['auto','spring','summer','autumn','winter','classic','gloom'];
 
 function seasonalTheme(date = new Date()) {
   const month = date.getMonth();
@@ -81,6 +83,16 @@ html[data-theme="winter"]{
   --paper:#EEF4F8; --card:#FBFDFF; --ink:#1E3544; --muted:#637783;
   --line:#CEDCE5; --danger:#A33B46; --input:#FFFFFF; --glow:#D8E9F4; --accent:#527E92;
   --page-pattern:radial-gradient(circle at 92% 6%, #FFFFFF 0, transparent 28%), radial-gradient(circle at 5% 30%, #D8E9F4 0, transparent 31%);
+}
+/* Wet concrete under a low sky. The rest of the gloom rules live further down,
+   next to the theme picker. */
+html[data-theme="gloom"]{
+  --paper:#B9BCBB; --card:#CDCFCD; --ink:#1F2224; --muted:#474B4D;
+  --line:#A1A5A4; --danger:#70352F; --input:#D3D5D3; --glow:#AEB2B1; --accent:#5F676B;
+  --page-pattern:linear-gradient(180deg, rgba(52,56,60,.46) 0, rgba(52,56,60,0) 46%),
+                 radial-gradient(ellipse at 18% 0, rgba(44,48,52,.34) 0, transparent 42%),
+                 radial-gradient(ellipse at 84% 3%, rgba(60,64,68,.30) 0, transparent 36%);
+  --radius:2px;
 }
 *{box-sizing:border-box; margin:0; padding:0}
 html,body{height:100%}
@@ -364,6 +376,63 @@ header.app{
 .theme-choice[data-theme-option="autumn"] .theme-swatch{background:linear-gradient(145deg,#F0D5AF,#B96332)}
 .theme-choice[data-theme-option="winter"] .theme-swatch{background:linear-gradient(145deg,#FFFFFF,#D8E9F4)}
 .theme-choice[data-theme-option="classic"] .theme-swatch{background:linear-gradient(145deg,#FFFFFF,#E9EEE3)}
+.theme-choice[data-theme-option="gloom"] .theme-swatch{background:linear-gradient(145deg,#8E9294,#55595B)}
+
+/* ---------- gloom theme ---------- */
+/* Everything the palette variables can't reach. Colour is drained rather than
+   removed: the two parents still have to be told apart at a glance, so their
+   colours keep about a third of their saturation instead of going fully grey.
+   The emergency button and alarm are left out on purpose — see the note on them. */
+html[data-theme="gloom"] .legend,
+html[data-theme="gloom"] .cal-wrap,
+html[data-theme="gloom"] .brand,
+html[data-theme="gloom"] .monthnav,
+html[data-theme="gloom"] header.app>.iconbtn:not(.sos),
+html[data-theme="gloom"] .sheet>*,
+html[data-theme="gloom"] .gate-card{filter:saturate(.34)}
+
+/* A thin, slow drizzle over the whole page that never lets up. Each layer is one
+   drop per tile, so shifting it by exactly its own tile height loops seamlessly. */
+html[data-theme="gloom"] body::after{
+  content:''; position:fixed; inset:0; z-index:30; pointer-events:none;
+  background-image:radial-gradient(ellipse .7px 9px at 50% 50%,rgba(34,40,46,.30) 0 98%,transparent 100%),
+                   radial-gradient(ellipse .6px 7px at 50% 50%,rgba(34,40,46,.22) 0 98%,transparent 100%),
+                   radial-gradient(ellipse .5px 5px at 50% 50%,rgba(34,40,46,.16) 0 98%,transparent 100%);
+  background-size:43px 97px,61px 131px,29px 71px;
+  background-position:0 0,17px 40px,9px 22px;
+  animation:gloomDrizzle 2.6s linear infinite;
+}
+@keyframes gloomDrizzle{to{background-position:0 194px,17px 302px,9px 235px}}
+
+/* Institutional corners, and type set like a notice nobody wanted to post. */
+html[data-theme="gloom"] .display{font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:.01em}
+html[data-theme="gloom"] :is(.btn,.iconbtn,.gate-card,.parent-box,.login-parent,.appt,.req,.exp,.pendbox,.warn,.hint,
+  .holbox,.balbox,.theme-choice,.theme-swatch,.modal,.modal-in,.toast,.install,.weather-now,.chip,.custody-tag,.tag,
+  .field input,.field select,.field textarea,.day .who,.day.today .num,.swaptag,.weather-cell-badge){border-radius:2px}
+html[data-theme="gloom"] .day{box-shadow:inset 0 -12px 14px -12px rgba(30,34,38,.34)}
+html[data-theme="gloom"] .day.blank{box-shadow:none}
+html[data-theme="gloom"] header.app{box-shadow:0 6px 14px -10px rgba(20,24,28,.55)}
+/* The legend and weekday row sit in the darkest part of the sky, where --muted
+   stops being readable; the grey "unassigned" key needs an edge to show at all. */
+html[data-theme="gloom"] :is(.legend,.dow div){color:var(--ink)}
+html[data-theme="gloom"] .legend i{box-shadow:0 0 0 1px rgba(20,24,28,.5)}
+/* Even a clear day only gets a pale disc behind the cloud. */
+html[data-theme="gloom"] .day.has-weather::before{opacity:.55}
+
+/* Parent-coloured *text* was tuned for near-white paper and washes out on grey,
+   so it falls back to ink here. Fills, borders and badges keep the parent colour. */
+html[data-theme="gloom"] :is(.day .hol,.oncallbar,.oncall-own,.own.unsettled,.req .status,.balhead.owed-you){color:var(--ink) !important}
+html[data-theme="gloom"] :is(.oncall-own,.own.unsettled){background:var(--input) !important}
+
+/* The warm cream "needs an answer" boxes, turned down to match the weather. */
+html[data-theme="gloom"] :is(.pendbox,.warn,.hint,.exp.needsme){background:#BEBEB6; border-color:#94948A; color:#2C2C27}
+html[data-theme="gloom"] :is(.pendhead,.pendbody){color:#2C2C27}
+html[data-theme="gloom"] :is(.appt.ispending,.req.needsme){background:#C7C7C1; border-color:#94948A}
+html[data-theme="gloom"] .tag{background:#AEAEA6; color:#2C2C27}
+html[data-theme="gloom"] .appt.oncall{background:#C4C6C4}
+html[data-theme="gloom"] :is(.balbox.pos,.balbox.neg,.balbox.even,.exp.pay){background:#C3C5C3; border-color:var(--line)}
+html[data-theme="gloom"] .exp-tag{background:#B2B5B3; color:var(--ink)}
+html[data-theme="gloom"] .weather-cell-badge{background:rgba(205,207,205,.86); color:var(--ink)}
 
 /* Anchored on both sides rather than centred off left:50% — laid out from the midpoint
    a fixed box only gets the right-hand half of the screen to size itself in, so longer
@@ -408,6 +477,7 @@ header.app{
 @media(prefers-reduced-motion:reduce){
   .sheet{transition:none}
   .day.has-weather::before,.day.has-weather::after{animation:none}
+  html[data-theme="gloom"] body::after{animation:none}
 }
 
 /* ---------- installed-app (PWA) behaviour ---------- */
