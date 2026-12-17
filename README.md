@@ -28,6 +28,7 @@ A shared custody calendar for two parents. Week-on/week-off schedule, appointmen
   - changing an appointment they already agreed to (re-approval required)
 
   Anything that only affects yourself — taking an appointment, adding an unassigned event, adding a birthday — is immediate. Declining an appointment leaves it **unassigned** until one of you claims it; declining a swap leaves the day as it was.
+- **Countdown to 18** — once a kid has a birthday on the calendar, a line under the legend counts down the days, hours, minutes and seconds until they turn 18, and settings shows the date. It uses the birthday entry linked to that kid (pick them under *Kid* when adding it), or one whose title starts with their name. Parents only — kid logins don't see it.
 - **Email notifications** — you get an email when the other parent adds something, asks you to cover, answers your request, or switches a custody day. Each parent can turn theirs off in settings.
 - **Expense receipts** — attach up to three JPEG, PNG, WebP, or PDF receipts when logging an expense (5 MB per file). Both parents can view them inside the app or download a copy; kid accounts cannot access them. Receipts are stored in the same SQLite database as the expense and removed when the expense is deleted, so the existing volume and database backups include them.
 - **Push notifications** — install the app to your home screen and turn on notifications in settings to get the same alerts straight on your phone, even with the app closed. Per-device, so each phone opts in separately.

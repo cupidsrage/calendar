@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const mail = require('./mailer');
 const push = require('./push');
+const Countdown = require('./public/countdown');
 
 // ---------- storage ----------
 // On Railway, attach a Volume and it persists at RAILWAY_VOLUME_MOUNT_PATH.
@@ -569,7 +570,12 @@ app.get('/api/data', auth, (req, res) => {
       schedule, holidays, overrides, appointments, pending: [], history: [], mailReady: false });
   }
   // Parents: full view. Flag which kids have a login PIN set, for the settings screen.
-  const kidsOut = kids.map(k => ({ id: k.id, name: k.name, hasPin: !!k.pin_hash }));
+  // Each kid also carries their birth date, read off their birthday entry, for the
+  // countdown to 18. The month's appointments can't supply it: a birthday is only in
+  // that list while its own month is on screen, and the countdown shows all year.
+  const birthdays = db.prepare("SELECT kid_id, title, date FROM appointments WHERE type = 'birthday' ORDER BY id").all();
+  const kidsOut = kids.map(k => ({ id: k.id, name: k.name, hasPin: !!k.pin_hash,
+                                   birthdate: Countdown.birthdateFor(k, birthdays) }));
   res.json({ role: 'parent', me: req.parentId, parents, kids: kidsOut, schedule, holidays, overrides,
              appointments, pending, history, mailReady: mail.enabled, alerts: alertsFor(req.parentId),
              pushReady: push.enabled, pushPublicKey: push.enabled ? push.publicKey : null });

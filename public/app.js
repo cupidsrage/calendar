@@ -50,9 +50,44 @@ function calendarWeather(ds){
   return daily;
 }
 
+/* ============ countdown to 18 ============
+   One line per kid whose birth date is known (from their birthday entry). Parents only:
+   the server doesn't send birth dates to kid logins, so the strip is simply empty there.
+   The strip is rebuilt with the rest of the app; the once-a-second tick only rewrites
+   the numbers inside it, so it never disturbs an open sheet or a pinch-zoom. */
+let countdownTimer = null;
+function longDate(ds){
+  const [y,m,d]=ds.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+function countdownText(r){
+  if(r.state==='today') return `is <b>18 today</b> 🎂`;
+  const days = r.days>0 ? `<b>${r.days.toLocaleString()}</b> ${r.days===1?'day':'days'} ` : '';
+  return `turns 18 in ${days}<span class="cd-clock">${Countdown.clock(r)}</span>`;
+}
+function countdownStrip(){
+  const rows = (D?.kids||[]).map(k=>({ k, r:Countdown.remaining(k.birthdate) }))
+    .filter(x=>x.r && x.r.state!=='past');
+  if(!rows.length) return '';
+  return `<div class="countdown">${rows.map(({k,r})=>
+    `<span class="cd" data-cd="${esc(k.birthdate)}" title="${esc(k.name)} turns 18 on ${esc(longDate(r.date))}">
+      <i class="cd-18" aria-hidden="true">18</i><span>${esc(k.name)} <span class="cd-text">${countdownText(r)}</span></span>
+    </span>`).join('')}</div>`;
+}
+function tickCountdown(){
+  if(document.visibilityState!=='visible') return;
+  document.querySelectorAll('.cd[data-cd]').forEach(el=>{
+    const r = Countdown.remaining(el.dataset.cd);
+    const text = el.querySelector('.cd-text');
+    if(!r || r.state==='past'){ el.remove(); return; }
+    if(text) text.innerHTML = countdownText(r);
+  });
+}
+
 /* ============ boot / routing ============ */
 async function boot(){
   clearInterval(pollTimer);
+  clearInterval(countdownTimer);
   clearInterval(alertPollTimer);
   // Signing out must take any live alarm with it — it belongs to the account, not the phone.
   ALERTS = { incoming: [], outgoing: [] };
@@ -73,6 +108,7 @@ async function boot(){
   refreshWeather().then(ok=>{
     if(ok && D && !document.querySelector('.sheet.open')) renderApp(true);
   });
+  countdownTimer = setInterval(tickCountdown, 1000);
   // Poll while the app is actually on screen; pause in the background to save battery.
   pollTimer = setInterval(async ()=>{
     if (document.visibilityState !== 'visible' || !navigator.onLine) return;
@@ -254,6 +290,7 @@ function renderApp(preserve){
     <span>🎂 birthday</span>
     <span>📟 on call</span>
   </div>
+  ${countdownStrip()}
   <div class="cal-wrap">
     <div class="dow">${DOWS.map(d=>`<div>${d}</div>`).join('')}</div>
     <div class="grid-view" id="gridview"><div class="grid-inner" id="gridinner"><div class="grid" id="grid"></div></div></div>
@@ -1625,7 +1662,8 @@ function openSettings(){
     <button class="btn" id="brk-save" style="width:100%">Save winter break</button>
     <div class="err" id="brk-err"></div>
     <div class="section-h">Kids</div>
-    <div id="kidlist">${D.kids.map(k=>`<div class="kidrow"><span>${esc(k.name)}${k.hasPin?' <span class="tag">view-only login on</span>':''}</span>
+    <div id="kidlist">${D.kids.map(k=>`<div class="kidrow"><span>${esc(k.name)}${k.hasPin?' <span class="tag">view-only login on</span>':''}
+        <small class="kid18">${k.birthdate?`Turns 18 on ${esc(longDate(Countdown.turns18(k.birthdate)))}`:`No birthday on the calendar yet — add one to start the countdown to 18`}</small></span>
       <span style="display:flex;gap:6px">
         <button class="btn small" data-kidpin="${k.id}" data-has="${k.hasPin?1:0}">${k.hasPin?'Change PIN':'Set PIN'}</button>
         ${k.hasPin?`<button class="btn small" data-kidpinoff="${k.id}">Turn off</button>`:''}

@@ -7,7 +7,8 @@ const parents = [
   { id: 1, name: 'Jordan', color: '#2F6D62', email: 'jordan@example.com', notify: 1 },
   { id: 2, name: 'Casey', color: '#C0702A', email: 'casey@example.com', notify: 1 }
 ];
-const kids = [{ id: 1, name: 'Ava', hasPin: true }, { id: 2, name: 'Max', hasPin: false }];
+const thisYear = new Date().getFullYear();
+const kids = [{ id: 1, name: 'Ava', hasPin: true, birthdate: `${thisYear - 9}-06-22` }, { id: 2, name: 'Max', hasPin: false, birthdate: null }];
 const now = new Date();
 const y = now.getFullYear();
 const m = String(now.getMonth() + 1).padStart(2, '0');
